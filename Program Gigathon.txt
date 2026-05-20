@@ -1,0 +1,216 @@
+import random
+import time
+
+def pobierz_parametry():
+    print("=" * 60)
+    print("      GIGATHON 2026 - SYMULATOR MISJI ŁAZIKA MARSJAŃSKIEGO      ")
+    print("=" * 60)
+    print("Witaj w panelu konfiguracyjnym łazika. Podaj parametry startowe.")
+    
+    # 1. Nazwa łazika
+    nazwa = input("Podaj nazwę swojego łazika [domyślnie: Curiosity]: ").strip()
+    if not nazwa:
+        nazwa = "Curiosity"
+        print(f" Przyjęto wartość domyślną: {nazwa}")
+        
+    # 2. Pozycja startowa X
+    while True:
+        try:
+            x_input = input("Podaj startową pozycję X (od -50 do 50) [domyślnie: 0]: ").strip()
+            if not x_input:
+                x = 0
+                break
+            x = int(x_input)
+            if -50 <= x <= 50:
+                break
+            print(" Pozycja poza zakresem! Spróbuj ponownie.")
+        except ValueError:
+            print(" Błędna wartość! Wpisz liczbę całkowitą.")
+            
+    # 3. Pozycja startowa Y
+    while True:
+        try:
+            y_input = input("Podaj startową pozycję Y (od -50 do 50) [domyślnie: 0]: ").strip()
+            if not y_input:
+                y = 0
+                break
+            y = int(y_input)
+            if -50 <= y <= 50:
+                break
+            print(" Pozycja poza zakresem! Spróbuj ponownie.")
+        except ValueError:
+            print(" Błędna wartość! Wpisz liczbę całkowitą.")
+
+    # 4. Początkowa energia
+    while True:
+        try:
+            energia_input = input("Podaj początkową energię łazika (50 - 200) [domyślnie: 100]: ").strip()
+            if not energia_input:
+                energia = 100
+                break
+            energia = int(energia_input)
+            if 50 <= energia <= 200:
+                break
+            print(" Energia musi mieścić się w przedziale 50 - 200!")
+        except ValueError:
+            print(" Błędna wartość! Wpisz liczbę całkowitą.")
+
+    # 5. Cel misji / liczba próbek do zebrania
+    while True:
+        try:
+            cel_input = input("Ile próbek skał chcesz zebrać, aby wygrać? (3 - 10) [domyślnie: 5]: ").strip()
+            if not cel_input:
+                cel = 5
+                break
+            cel = int(cel_input)
+            if 3 <= cel <= 10:
+                break
+            print(" Liczba próbek musi wynosić od 3 do 10!")
+        except ValueError:
+            print(" Błędna wartość! Wpisz liczbę całkowitą.")
+
+    return nazwa, x, y, energia, cel
+
+def symulacja():
+    # Pobranie danych konfiguracyjnych
+    nazwa, x, y, energia, cel = pobierz_parametry()
+    
+    # Granice świata
+    MIN_X, MAX_X = -50, 50
+    MIN_Y, MAX_Y = -50, 50
+    
+    # Statystyki do raportu końcowego
+    kroki = 0
+    zebrane_probki = 0
+    odwiedzone_anomalie = 0
+    historia_zdarzen = []
+    przyczyna_konca = ""
+    sukces = False
+
+    print("\n" + "=" * 60)
+    print("START MISJI MARSJAŃSKIEJ")
+    print(f"Łazik: {nazwa}")
+    print(f"Pozycja startowa: ({x}, {y})")
+    print(f"Energia początkowa: {energia} j.")
+    print(f"Granice świata: X [{MIN_X} do {MAX_X}], Y [{MIN_Y} do {MAX_Y}]")
+    print(f"Cel misji: Zebranie {cel} próbek marsjańskiego gruntu")
+    print("=" * 60)
+    input("\nNaciśnij Enter, aby rozpocząć symulację...")
+
+    # Główna pętla symulacji
+    while True:
+        kroki += 1
+        print(f"\n--- KROK {kroki} ---")
+        
+        # Zapamiętanie stanu przed ruchem
+        stary_x, stary_y = x, y
+        stara_energia = energia
+        
+        # Decyzja o ruchu (losowy kierunek: N, S, E, W)
+        kierunek = random.choice(['N', 'S', 'E', 'W'])
+        dx, dy = 0, 0
+        if kierunek == 'N': dy = random.randint(5, 15)
+        elif kierunek == 'S': dy = -random.randint(5, 15)
+        elif kierunek == 'E': dx = random.randint(5, 15)
+        elif kierunek == 'W': dx = -random.randint(5, 15)
+        
+        # Obliczenie nowej potencjalnej pozycji
+        nowy_x = x + dx
+        nowy_y = y + dy
+        
+        # Koszt energii za ruch
+        koszt_ruchu = random.randint(5, 10)
+        energia -= koszt_ruchu
+        
+        # Sprawdzenie granic świata
+        if nowy_x < MIN_X or nowy_x > MAX_X or nowy_y < MIN_Y or nowy_y > MAX_Y:
+            print(f"[Ruch]: Próba wyjścia poza dozwolony obszar do ({nowy_x}, {nowy_y})!")
+            print("System nawigacji zatrzymał łazik na bezpiecznej pozycji.")
+            historia_zdarzen.append(f"Krok {kroki}: Uniknięto wypadnięcia z mapy.")
+            # Pozycja nie zmienia się, ale energia została zużyta na manewr awaryjny
+        else:
+            x = nowy_x
+            y = nowy_y
+            
+        print(f"Wybrana akcja: Przemieszczenie w kierunku {kierunek}")
+        print(f"Pozycja: ({stary_x}, {stary_y}) -> ({x}, {y})")
+        print(f"Energia: {stara_energia} j. -> {energia} j. (koszt ruchu: -{koszt_ruchu})")
+
+        # 1. Elementy świata (Generowane dynamicznie na podstawie prawdopodobieństwa)
+        szansa_na_element = random.random()
+        if szansa_na_element < 0.25:
+            # Typ 1: Znalezisko (Bonus)
+            zebrane_probki += 1
+            print(f"[ELEMENT ŚWIATA]: Znaleziono cenną próbkę geologiczną! (Próbki: {zebrane_probki}/{cel})")
+            historia_zdarzen.append(f"Krok {kroki}: Znaleziono próbkę skały.")
+        elif szansa_na_element < 0.45:
+            # Typ 2: Trudny teren (Przeszkoda / strata energii)
+            strata = random.randint(10, 20)
+            energia -= strata
+            print(f"[ELEMENT ŚWIATA]: Łazik wjechał w ruchome piaski! Strata energii: -{strata} j.")
+            historia_zdarzen.append(f"Krok {kroki}: Wjazd w ruchome piaski (-{strata} energii).")
+        elif szansa_na_element < 0.60:
+            # Typ 3: Stacja ładowania (Odpoczynek / zysk energii)
+            zysk = random.randint(15, 30)
+            energia += zysk
+            print(f"[ELEMENT ŚWIATA]: Panele słoneczne skierowane na słońce. Zysk energii: +{zysk} j.")
+            historia_zdarzen.append(f"Krok {kroki}: Podładowanie baterii (+{zysk} energii).")
+
+        # 2. Zdarzenia losowe (Rzadsze, o dużym wpływie)
+        szansa_na_zdarzenie = random.random()
+        if szansa_na_zdarzenie < 0.08:
+            # Zdarzenie losowe 1: Burza pyłowa
+            energia -= 25
+            print("[ZDARZENIE LOSOWE]: Potężna marsjańska burza pyłowa zasłoniła niebo! Baterie drastycznie spadły: -25 j.")
+            historia_zdarzen.append(f"Krok {kroki}: Przetrwanie burzy pyłowej.")
+        elif szansa_na_zdarzenie < 0.16:
+            # Zdarzenie losowe 2: Awaria czujnika ruchu (teleportacja wsteczna)
+            x, y = stary_x, stary_y
+            print("[ZDARZENIE LOSOWE]: Spięcie w komputerze pokładowym resetuje pozycję do punktu sprzed tego kroku!")
+            historia_zdarzen.append(f"Krok {kroki}: Awaria systemów pozycjonowania.")
+
+        # Warunki zakończenia symulacji
+        if zebrane_probki >= cel:
+            sukces = True
+            przyczyna_konca = "Zebrano wymaganą liczbę próbek skał!"
+            break
+        if energia <= 0:
+            przyczyna_konca = "Brak energii. Łazik wyłączył się na amen."
+            break
+        if kroki >= 50:
+            przyczyna_konca = "Osiągnięto maksymalny limit czasu misji (50 kroków)."
+            break
+
+        time.sleep(0.6)  # Opóźnienie dla lepszej czytelności w terminalu
+
+    # Raport końcowy
+    print("\n" + "=" * 60)
+    print("               RAPORT KOŃCOWY Z MISJI MARSJAŃSKIEJ              ")
+    print("=" * 60)
+    print(f"Status misji: {'SUKCES! ' if sukces else 'PORAŻKA '}")
+    print(f"Nazwa łazika: {nazwa}")
+    print(f"Parametry startowe: Pozycja ({stary_x - x}, {stary_y - y}), Energia początkowa: {stara_energia}") # Ogólna prezentacja
+    print(f"Końcowa pozycja łazika: ({x}, {y})")
+    print(f"Liczba wykonanych kroków: {kroki}")
+    print(f"Pozostała energia: {max(0, energia)} j.")
+    print(f"Zebrane próbki: {zebrane_probki} z {cel} wymaganych")
+    print(f"Przyczyna zakończenia: {przyczyna_konca}")
+    print("\nNajważniejsze zdarzenia z dziennika pokładowego:")
+    if historia_zdarzen:
+        for zdarzenie in historia_zdarzen[-5:]:  # Wyświetla do 5 ostatnich wpisów
+            print(f" - {zdarzenie}")
+    else:
+        print(" - Brak szczególnych anomalii podczas drogi.")
+    print("=" * 60)
+
+def main():
+    while True:
+        symulacja()
+        print("\nCzy chcesz uruchomić nową wyprawę z nowymi parametrami?")
+        wybor = input("Wpisz 'tak', aby zrestartować, lub cokolwiek innego, aby wyjść: ").strip().lower()
+        if wybor != 'tak':
+            print("Dziękujemy za skorzystanie z symulatora. Do zobaczenia!")
+            break
+
+if __name__ == "__main__":
+    main()

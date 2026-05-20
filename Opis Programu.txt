@@ -1,0 +1,22 @@
+# Symulator Misji Łazika Marsjańskiego - Gigathon 2026
+
+Projekt stanowi rozwiązanie zadania konkursowego dla kategorii wiekowej 13-15 lat (Etap III).
+
+## Wymagania systemowe
+- Zainstalowane środowisko Python w wersji 3.11 lub nowszej.
+- Program korzysta wyłącznie z wbudowanej biblioteki standardowej, więc nie wymaga instalowania żadnych dodatkowych pakietów.
+
+## Uruchomienie programu
+1. Otwórz terminal (Wiersz poleceń / PowerShell / Terminal macOS).
+2. Przejdź do folderu, w którym znajduje się plik `main.py`.
+3. Uruchom program wpisując komendę:
+   ```bash
+   python main.py
+   ```
+
+## Funkcje programu
+- Pełna walidacja danych wejściowych podawanych przez użytkownika.
+- Symulacja ruchu w świecie dwuwymiarowym o ograniczonych krawędziach.
+- Losowe napotykanie 3 typów elementów: Próbek (Bonus), Ruchomych piasków (Przeszkoda) oraz Słońca (Odpoczynek).
+- Generowanie zdarzeń losowych takich jak burza pyłowa lub spięcia systemowe.
+- Podsumowujący czytelny raport tekstowy wyświetlany zaraz po zakończeniu misji.
